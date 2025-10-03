@@ -303,6 +303,13 @@ describe('onRequest handler for /deals', () => {
       { name: 'Official Merch store', expectedEmoji: '👕' },
       { name: 'Film on Blu-ray', expectedEmoji: '📀' },
       { name: 'LEGO Star Wars set', expectedEmoji: '🧱' },
+      // Keywords from this request
+      { name: 'Kindle book', expectedEmoji: '📚' },
+      { name: 'Hardcover edition', expectedEmoji: '📚' },
+      { name: 'Plush toy', expectedEmoji: '🕴' },
+      { name: 'Halloween costume', expectedEmoji: '🕴' },
+      { name: 'amiibo figure', expectedEmoji: '🕴' },
+      { name: 'Christmas ornament', expectedEmoji: '🕴' },
       // LEGO Priority Test
       { name: 'Nintendo Switch LEGO Game', expectedEmoji: '🔀' }, // Switch has higher priority than LEGO
       { name: 'LEGO PS5 Controller', expectedEmoji: '🎮' }, // PS5 has higher priority than LEGO
