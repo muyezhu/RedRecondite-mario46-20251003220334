@@ -1,20 +1,93 @@
 if (typeof window.dealsScriptInitialized === 'undefined') {
   window.dealsScriptInitialized = true;
 
-  // Polls /deals and renders with Tailwind styling + fade in/out
   const API = "/deals";
-  const tbody = document.getElementById("deals-table"); // Use specific ID for tbody
-  let seen; // Declare, initialize in fetchAndRender
+  const tbody = document.getElementById("deals-table");
+  const hamburgerMenu = document.getElementById("hamburger-menu");
+  const sidebar = document.getElementById("filter-sidebar");
+  const mainContent = document.getElementById("main-content");
+  const overlay = document.getElementById("overlay");
+  const platformFilterOptions = document.getElementById("platform-filter-options");
+
+  let seen;
+  let allDeals = [];
+  let platformEmojis = [];
+
+  function setCookie(name, value, days) {
+    let expires = "";
+    if (days) {
+      const date = new Date();
+      date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+      expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + encodeURIComponent(value || "") + expires + "; path=/";
+  }
+
+  function getCookie(name) {
+    const nameEQ = name + "=";
+    const ca = document.cookie.split(';');
+    for (let i = 0; i < ca.length; i++) {
+      let c = ca[i];
+      while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+      if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+    }
+    return null;
+  }
+
+  function toggleSidebar() {
+    sidebar.classList.toggle("-translate-x-full");
+    overlay.classList.toggle("hidden");
+    if (!sidebar.classList.contains("-translate-x-full")) {
+      mainContent.classList.add("translate-x-64");
+    } else {
+      mainContent.classList.remove("translate-x-64");
+    }
+  }
 
   async function fetchAndRender() {
-    // Re-initialize 'seen' from localStorage each time deals are fetched
     seen = new Set(JSON.parse(localStorage.getItem("seenDeals") || "[]"));
     try {
       const data = await fetch(API).then((r) => r.json());
-      render(data);
+      allDeals = data;
+      populatePlatformFilters();
+      render(allDeals);
     } catch (e) {
       console.error("[script.js] Error fetching deals:", e);
     }
+  }
+
+  function populatePlatformFilters() {
+    platformEmojis = [...new Set(allDeals.map(d => d.platform))].sort();
+    const savedFilters = JSON.parse(getCookie("platformFilters") || "[]");
+
+    platformFilterOptions.innerHTML = "";
+    platformEmojis.forEach(emoji => {
+      const div = document.createElement("div");
+      div.className = "flex items-center";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = `platform-${emoji}`;
+      checkbox.value = emoji;
+      checkbox.className = "mr-2";
+      if (savedFilters.includes(emoji)) {
+        checkbox.checked = true;
+      }
+      checkbox.addEventListener('change', handleFilterChange);
+
+      const label = document.createElement("label");
+      label.htmlFor = `platform-${emoji}`;
+      label.textContent = emoji;
+
+      div.appendChild(checkbox);
+      div.appendChild(label);
+      platformFilterOptions.appendChild(div);
+    });
+  }
+
+  function handleFilterChange() {
+    const selectedFilters = Array.from(platformFilterOptions.querySelectorAll("input:checked")).map(cb => cb.value);
+    setCookie("platformFilters", JSON.stringify(selectedFilters), 7);
+    render(allDeals);
   }
 
   function render(deals) {
@@ -22,28 +95,32 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
       console.error("[script.js] Table body ('tbody' variable) is null in render(). Ensure #deals-table exists when script loads.");
       return;
     }
+
+    const savedFilters = JSON.parse(getCookie("platformFilters") || "[]");
+    const filteredDeals = savedFilters.length > 0
+      ? deals.filter(d => savedFilters.includes(d.platform))
+      : deals;
+
     tbody.innerHTML = "";
-    const newSeen = [...seen]; // Create a new array to avoid modifying the set while iterating indirectly
+    const newSeen = [...seen];
 
-    deals.forEach((d) => {
+    filteredDeals.forEach((d) => {
       const tr = document.createElement("tr");
-      tr.dataset.dealId = d.id; // Add data-id for easier selection in tests
+      tr.dataset.dealId = d.id;
 
-      // Base classes without cursor-pointer
-      let rowClasses = "transition-opacity duration-1000 hover:bg-gray-50"; // Reduced duration for faster tests if it was an issue
+      let rowClasses = "transition-opacity duration-1000 hover:bg-gray-50";
 
       if (seen.has(d.id)) {
-        rowClasses += " opacity-50"; // Made it more distinct for testing
+        rowClasses += " opacity-50";
       } else {
         rowClasses += " opacity-100";
       }
 
-      // Conditional click handler and cursor style based on d.url
       if (d.url && d.url.trim() !== "") {
         tr.onclick = () => window.open(d.url, "_blank");
         rowClasses += " cursor-pointer";
       } else {
-        tr.style.cursor = "default"; // Explicitly set default cursor
+        tr.style.cursor = "default";
       }
 
       tr.className = rowClasses;
@@ -63,27 +140,22 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
       tr.append(platformTd, priceTd, nameTd);
       tbody.appendChild(tr);
 
-      // Mark as seen after rendering
       if (!seen.has(d.id)) {
-        // For testing, we might want to avoid setTimeout if it complicates things,
-        // but for now, let's keep it to reflect original behavior.
-        // The visual update will happen, then seen status.
         seen.add(d.id);
         newSeen.push(d.id);
       }
     });
-    // Update localStorage once after processing all deals for the current render cycle
+
     localStorage.setItem("seenDeals", JSON.stringify(Array.from(newSeen)));
   }
 
-  // Initial fetch and render
+  hamburgerMenu.addEventListener("click", toggleSidebar);
+  overlay.addEventListener("click", toggleSidebar);
+
   fetchAndRender();
-  // Set up polling if not in a test environment or if explicitly allowed
-  if (typeof jest === 'undefined') { // Simple check; could be more robust
+  if (typeof jest === 'undefined') {
     setInterval(fetchAndRender, 60 * 1000);
   }
 
-  // Expose for testing
   window.fetchAndRenderForTest = fetchAndRender;
-
-} // End of initialization check
+}
