@@ -87,9 +87,9 @@ This section outlines requirements for the server-side logic, including data fet
 > | 📀    | "dvd", "blu-ray", "bluray", "4k", "uhd", "film"          |
 > | 👕    | "shirt", "merch"                                  |
 > | 💻    | "pc", "computer", "controller", "windows", "cable", "laptop" |
-> | 📚    | "book"                                                       |
+> | 📚    | "book", "kindle", "hardcover"                                |
 > | 📦    | "humble", "bundle"                                    |
-> | 🕴    | "figure"                                                     |
+> | 🕴    | "figure", "plush", "costume", "toy", "ornament", "amiibo"     |
 > | 🧱    | "LEGO"                                     |
 >
 > - **ImplementedBy:** [functions/deals.js](functions/deals.js)

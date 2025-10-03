@@ -9,9 +9,9 @@ const PLATFORM_MAP = [
   { keywords: ['dvd', 'blu-ray', 'bluray', '4k', 'uhd', 'film'], emoji: '📀' }, 
   { keywords: ['shirt', 'merch'], emoji: '👕' }, 
   { keywords: ['pc', 'computer', 'controller', 'windows', 'cable', 'laptop'], emoji: '💻' },
-  { keywords: ['book'], emoji: '📚' },
+  { keywords: ['book', 'kindle', 'hardcover'], emoji: '📚' },
   { keywords: ['humble', 'bundle'], emoji: '📦' },
-  { keywords: ['figure'], emoji: '🕴' },
+  { keywords: ['figure', 'plush', 'costume', 'toy', 'ornament', 'amiibo'], emoji: '🕴' },
   { keywords: ['lego'], emoji: '🧱' }, 
 ];
 
