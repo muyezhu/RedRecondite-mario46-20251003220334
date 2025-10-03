@@ -252,9 +252,16 @@ This section details requirements for the client-side user interface. This inclu
 > - **ImplementedBy:** [public/script.js](public/script.js)
 > - **TestedBy:** [tests/script.test.js](tests/script.test.js)
 
+### HLR-034
+
+> The system shall display platform filter checkboxes for each configured platform emoji using a human-readable label sorted alphabetically by that label, including an option for deals without a platform emoji.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
 ### HLR-027
 
-> The system shall display a main heading "Wario64 Deals" on the page.  
+> The system shall display a main heading "Wario64 Deals" on the page.
 >
 > - **ImplementedBy:** [public/index.html](public/index.html)
 

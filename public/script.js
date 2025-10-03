@@ -8,6 +8,23 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
   const filterPanel = document.getElementById("filter-panel");
   const filterOptionsContainer = document.getElementById("filter-options");
 
+  const PLATFORM_FILTERS = [
+    { emoji: "", label: "Other / Uncategorized" },
+    { emoji: "📦", label: "Bundles" },
+    { emoji: "📚", label: "Books" },
+    { emoji: "👴", label: "GOG" },
+    { emoji: "🕴", label: "Figures" },
+    { emoji: "🟢", label: "Xbox" },
+    { emoji: "📀", label: "Movies" },
+    { emoji: "🎮", label: "PlayStation" },
+    { emoji: "💻", label: "PC / Hardware" },
+    { emoji: "🔀", label: "Nintendo / Switch" },
+    { emoji: "👕", label: "Apparel" },
+    { emoji: "♨", label: "Steam" },
+    { emoji: "🧱", label: "LEGO" },
+  ];
+  const EMPTY_PLATFORM_DISPLAY = "∅";
+
   let seen; // Declare, initialize in fetchAndRender
   let allDeals = []; // Store all fetched deals
   let activeFilters = new Set(); // Store active platform filters
@@ -65,40 +82,61 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
   function populateFilterOptions(deals) {
     if (!filterOptionsContainer) return;
 
-    const platforms = new Set(deals.map(d => d.platform).filter(p => p && p.trim() !== ""));
-    // Sort platforms for consistent order, e.g., alphabetically or by frequency
-    const sortedPlatforms = Array.from(platforms).sort();
+    const labelByEmoji = new Map(
+      PLATFORM_FILTERS.map(({ emoji, label }) => [emoji, label])
+    );
 
+    deals.forEach((deal) => {
+      const platform = deal.platform ?? "";
+      if (!labelByEmoji.has(platform)) {
+        labelByEmoji.set(
+          platform,
+          platform
+            ? `${platform} Deals`
+            : PLATFORM_FILTERS.find((item) => item.emoji === "")?.label || "Other / Uncategorized"
+        );
+      }
+    });
+
+    const sortedFilters = Array.from(labelByEmoji.entries())
+      .map(([emoji, label]) => ({ emoji, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" }));
 
     filterOptionsContainer.innerHTML = ""; // Clear existing options
 
-    sortedPlatforms.forEach(platform => {
+    sortedFilters.forEach(({ emoji, label: optionLabel }) => {
       const label = document.createElement("label");
-      label.className = "flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer";
+      label.className = "flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer gap-2";
 
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.value = platform;
+      checkbox.value = emoji;
       checkbox.className = "mr-2";
-      checkbox.checked = activeFilters.has(platform); // Set checked based on loaded/active filters
+      checkbox.checked = activeFilters.has(emoji); // Set checked based on loaded/active filters
 
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
-          activeFilters.add(platform);
+          activeFilters.add(emoji);
         } else {
-          activeFilters.delete(platform);
+          activeFilters.delete(emoji);
         }
         saveFiltersToCookie();
         render(allDeals); // Re-render with new filters
       });
 
       label.appendChild(checkbox);
-      label.appendChild(document.createTextNode(platform));
+
+      const emojiSpan = document.createElement("span");
+      emojiSpan.className = "text-xl";
+      emojiSpan.textContent = emoji && emoji.trim() !== "" ? emoji : EMPTY_PLATFORM_DISPLAY;
+      label.appendChild(emojiSpan);
+
+      const textSpan = document.createElement("span");
+      textSpan.textContent = optionLabel;
+      label.appendChild(textSpan);
+
       filterOptionsContainer.appendChild(label);
     });
-     if (sortedPlatforms.length === 0) {
-        filterOptionsContainer.innerHTML = '<p class="px-4 py-2 text-sm text-gray-500">No platforms to filter.</p>';
-    }
   }
 
   function render(deals) {

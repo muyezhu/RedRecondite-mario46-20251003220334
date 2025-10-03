@@ -298,6 +298,46 @@ describe('Frontend Script Logic - script.js', () => {
     expect(filterPanel.classList.contains('hidden')).toBe(true);
   });
 
+  test('HLR-034: should show labeled, sorted filter options for all configured platforms including empty platform', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => [] });
+
+    await window.fetchAndRenderForTest();
+
+    const filterOptionsContainer = document.getElementById('filter-options');
+    const optionLabels = Array.from(filterOptionsContainer.querySelectorAll('label'));
+
+    const renderedLabels = optionLabels.map((label) => {
+      const textSpan = label.querySelectorAll('span')[1];
+      return textSpan ? textSpan.textContent : '';
+    });
+
+    const expectedLabels = [
+      'Apparel',
+      'Books',
+      'Bundles',
+      'Figures',
+      'GOG',
+      'LEGO',
+      'Movies',
+      'Nintendo / Switch',
+      'Other / Uncategorized',
+      'PC / Hardware',
+      'PlayStation',
+      'Steam',
+      'Xbox',
+    ];
+
+    expect(renderedLabels).toEqual(expectedLabels);
+
+    const emptyCheckbox = filterOptionsContainer.querySelector('input[value=""]');
+    expect(emptyCheckbox).not.toBeNull();
+    const emptyLabel = emptyCheckbox.closest('label');
+    expect(emptyLabel).not.toBeNull();
+    const emojiSpan = emptyLabel.querySelector('span');
+    expect(emojiSpan).not.toBeNull();
+    expect(emojiSpan.textContent).toBe('∅');
+  });
+
   // HLR-030, HLR-031: Select/deselect filters and filter deals
   test('HLR-030, HLR-031: should filter deals based on platform selection', async () => {
     const mockDeals = [
