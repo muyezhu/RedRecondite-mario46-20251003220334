@@ -75,22 +75,22 @@ This section outlines requirements for the server-side logic, including data fet
 
 ### HLR-009
 
-> The system shall map keywords found in the deal name to corresponding platform emojis based on a predefined list.  
+> The system shall map keywords found in the deal name to corresponding platform data (emoji and label) based on a predefined list.  
 >
-> | Emoji | Keywords                                                     |
-> | :---- | :----------------------------------------------------------- |
-> | 🔀    | "nintendo", "switch", "eshop", "game-key"                    |
-> | 🟢    | "xbox"                     |
-> | ♨    | "steam"                                                      |
-> | 👴    | "gog", "good old games"                                      |
-> | 🎮    | "ps4", "ps5", "playstation", "psn", "ps+"            |
-> | 📀    | "dvd", "blu-ray", "bluray", "4k", "uhd", "film"          |
-> | 👕    | "shirt", "merch"                                  |
-> | 💻    | "pc", "computer", "controller", "windows", "cable", "laptop" |
-> | 📚    | "book"                                                       |
-> | 📦    | "humble", "bundle"                                    |
-> | 🕴    | "figure"                                                     |
-> | 🧱    | "LEGO"                                     |
+> | Emoji | Label           | Keywords                                                     |
+> | :---- | :-------------- | :----------------------------------------------------------- |
+> | 🔀    | Nintendo        | "nintendo", "switch", "eshop", "game-key"                    |
+> | 🟢    | Xbox            | "xbox"                                                       |
+> | ♨     | Steam           | "steam"                                                      |
+> | 👴    | GOG             | "gog", "good old games"                                      |
+> | 🎮    | PlayStation     | "ps4", "ps5", "playstation", "psn", "ps+"                    |
+> | 📀    | Blu-ray & DVD   | "dvd", "blu-ray", "bluray", "4k", "uhd", "film"              |
+> | 👕    | Merchandise     | "shirt", "merch"                                             |
+> | 💻    | PC & Hardware   | "pc", "computer", "controller", "windows", "cable", "laptop" |
+> | 📚    | Books           | "book"                                                       |
+> | 📦    | Bundles         | "humble", "bundle"                                           |
+> | 🕴    | Figures         | "figure"                                                     |
+> | 🧱    | LEGO            | "lego"                                                       |
 >
 > - **ImplementedBy:** [functions/deals.js](functions/deals.js)
 > - **TestedBy:** [tests/deals.test.js](tests/deals.test.js)
@@ -112,6 +112,13 @@ This section outlines requirements for the server-side logic, including data fet
 ### HLR-012
 
 > The system shall return the processed deals as a JSON array with a `Content-Type` header of `application/json`.  
+>
+> - **ImplementedBy:** [functions/deals.js](functions/deals.js)
+> - **TestedBy:** [tests/deals.test.js](tests/deals.test.js)
+
+### HLR-034
+
+> The system shall provide a `/platforms` API endpoint that returns the complete list of platform mappings (emoji, label, keywords).
 >
 > - **ImplementedBy:** [functions/deals.js](functions/deals.js)
 > - **TestedBy:** [tests/deals.test.js](tests/deals.test.js)
@@ -248,6 +255,41 @@ This section details requirements for the client-side user interface. This inclu
 ### HLR-033
 
 > The system shall load and apply any saved filter preferences from cookies when the page loads.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-035
+
+> The system shall fetch the complete list of platforms from the `/platforms` API endpoint to populate the filter menu.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-036
+
+> The system shall display a checkbox for every platform returned by the `/platforms` endpoint, regardless of whether any deals for that platform are currently visible.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-037
+
+> The system shall display both the emoji and a text label for each platform in the filter options list.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-038
+
+> The system shall sort the platform filter options alphabetically by the platform's text label in ascending order.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-039
+
+> The system shall include a selectable filter option for "Uncategorized" items, which correspond to deals without a platform emoji.
 >
 > - **ImplementedBy:** [public/script.js](public/script.js)
 > - **TestedBy:** [tests/script.test.js](tests/script.test.js)

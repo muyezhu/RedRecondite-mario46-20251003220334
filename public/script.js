@@ -1,16 +1,21 @@
 if (typeof window.dealsScriptInitialized === 'undefined') {
   window.dealsScriptInitialized = true;
 
-  // Polls /deals and renders with Tailwind styling + fade in/out
-  const API = "/deals";
+  // API endpoints
+  const DEALS_API = "/deals";
+  const PLATFORMS_API = "/platforms";
+
+  // DOM elements
   const tbody = document.getElementById("deals-table");
   const filterMenuButton = document.getElementById("filter-menu-button");
   const filterPanel = document.getElementById("filter-panel");
   const filterOptionsContainer = document.getElementById("filter-options");
 
-  let seen; // Declare, initialize in fetchAndRender
-  let allDeals = []; // Store all fetched deals
-  let activeFilters = new Set(); // Store active platform filters
+  // State
+  let seen;
+  let allDeals = [];
+  let allPlatforms = [];
+  let activeFilters = new Set();
 
   // Cookie handling functions
   function setCookie(name, value, days) {
@@ -53,22 +58,32 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
   async function fetchAndRender() {
     seen = new Set(JSON.parse(localStorage.getItem("seenDeals") || "[]"));
     try {
-      const data = await fetch(API).then((r) => r.json());
-      allDeals = data; // Store all deals
-      populateFilterOptions(allDeals); // Populate filters based on all deals
+      // Fetch platforms first, then deals.
+      const platformResponse = await fetch(PLATFORMS_API);
+      const platformData = await platformResponse.json();
+      allPlatforms = platformData;
+      populateFilterOptions(allPlatforms); // Populate filters from all configured platforms
+
+      const dealResponse = await fetch(DEALS_API);
+      const dealData = await dealResponse.json();
+      allDeals = dealData; // Store all deals
       render(allDeals); // Render with current filters
     } catch (e) {
-      console.error("[script.js] Error fetching deals:", e);
+      console.error("[script.js] Error fetching data:", e);
     }
   }
 
-  function populateFilterOptions(deals) {
+  function populateFilterOptions(platforms) {
     if (!filterOptionsContainer) return;
 
-    const platforms = new Set(deals.map(d => d.platform).filter(p => p && p.trim() !== ""));
-    // Sort platforms for consistent order, e.g., alphabetically or by frequency
-    const sortedPlatforms = Array.from(platforms).sort();
+    // Add a persistent "Uncategorized" option for deals with no platform emoji.
+    const platformsWithEmpty = [
+      ...platforms,
+      { emoji: '', label: 'Uncategorized' }
+    ];
 
+    // Sort platforms by label, ascending.
+    const sortedPlatforms = platformsWithEmpty.sort((a, b) => a.label.localeCompare(b.label));
 
     filterOptionsContainer.innerHTML = ""; // Clear existing options
 
@@ -78,26 +93,28 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
 
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.value = platform;
+      checkbox.value = platform.emoji; // Use emoji for filtering logic
       checkbox.className = "mr-2";
-      checkbox.checked = activeFilters.has(platform); // Set checked based on loaded/active filters
+      checkbox.checked = activeFilters.has(platform.emoji);
 
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
-          activeFilters.add(platform);
+          activeFilters.add(platform.emoji);
         } else {
-          activeFilters.delete(platform);
+          activeFilters.delete(platform.emoji);
         }
         saveFiltersToCookie();
         render(allDeals); // Re-render with new filters
       });
 
       label.appendChild(checkbox);
-      label.appendChild(document.createTextNode(platform));
+      const labelText = `${platform.emoji} ${platform.label}`.trim();
+      label.appendChild(document.createTextNode(labelText));
       filterOptionsContainer.appendChild(label);
     });
-     if (sortedPlatforms.length === 0) {
-        filterOptionsContainer.innerHTML = '<p class="px-4 py-2 text-sm text-gray-500">No platforms to filter.</p>';
+
+    if (sortedPlatforms.length === 0) {
+      filterOptionsContainer.innerHTML = '<p class="px-4 py-2 text-sm text-gray-500">No platforms to filter.</p>';
     }
   }
 
@@ -176,9 +193,10 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
 
   // Initial setup
   loadFiltersFromCookie(); // Load filters before the first fetch
-  fetchAndRender(); // Initial fetch and render
-
+  
+  // In a real browser, fetch immediately. In Jest, wait for manual trigger.
   if (typeof jest === 'undefined') {
+    fetchAndRender(); // Initial fetch and render
     setInterval(fetchAndRender, 60 * 1000);
   }
 
