@@ -43,9 +43,15 @@ const scriptContent = fs.readFileSync(path.resolve(__dirname, '../public/script.
 // Helper function to set up the DOM for tests
 function setupDOM() {
   document.body.innerHTML = `
-    <table id="deals-table-container">
-      <tbody id="deals-table"></tbody>
-    </table>
+    <div>
+      <button id="filter-toggle" type="button"></button>
+      <div id="filter-menu" class="hidden">
+        <div id="platform-filters"></div>
+      </div>
+      <table id="deals-table-container">
+        <tbody id="deals-table"></tbody>
+      </table>
+    </div>
   `;
 }
 
@@ -110,7 +116,14 @@ describe('Frontend Script Logic - script.js', () => {
     delete window.seenDealIDs; // This was a typo before, seenDeals is used by script
     delete window.pollIntervalId;
     delete window.fetchAndRenderForTest; // Clean up exposed function
+    delete window.applyFiltersAndRenderForTest;
+    delete window.updatePlatformFilterOptionsForTest;
     delete window.dealsScriptInitialized; // Allow script to re-initialize fully
+    if (document.dealsFilterOutsideClickListener) {
+      document.removeEventListener('click', document.dealsFilterOutsideClickListener);
+      delete document.dealsFilterOutsideClickListener;
+    }
+    document.cookie = 'platformFilterPreferences=; Max-Age=0; path=/;';
 
     // Less aggressive cleanup: only remove the script node
     // document.body.innerHTML = ''; // Avoid this for now
@@ -254,6 +267,40 @@ describe('Frontend Script Logic - script.js', () => {
 
     expect(storedSeenIDs).toContain('s1'); // Original
     expect(storedSeenIDs).toContain('n1'); // Newly added
+  });
+
+  test('HLR-029: should allow filtering deals by platform and persist preference to cookie', async () => {
+    const mockDeals = [
+      { id: 'f1', name: 'Switch Deal', platform: '🔀', price: '$10', url: '', timestamp: '2023-01-01T00:00:00Z' },
+      { id: 'f2', name: 'PC Deal', platform: '💻', price: '$5', url: '', timestamp: '2023-01-02T00:00:00Z' },
+    ];
+
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => mockDeals,
+    });
+
+    await window.fetchAndRenderForTest();
+
+    let rows = document.querySelectorAll('#deals-table tr');
+    expect(rows.length).toBe(2);
+
+    const filterInputs = document.querySelectorAll('#platform-filters input[type="checkbox"]');
+    expect(filterInputs.length).toBe(2);
+
+    const switchCheckbox = Array.from(filterInputs).find((input) => input.value === '🔀');
+    expect(switchCheckbox).toBeDefined();
+
+    switchCheckbox.checked = false;
+    switchCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+
+    rows = document.querySelectorAll('#deals-table tr');
+    expect(rows.length).toBe(1);
+    const remainingCells = rows[0].querySelectorAll('td');
+    expect(remainingCells[0].textContent).toBe('💻');
+
+    expect(document.cookie).toContain('platformFilterPreferences=');
   });
 
   test('should handle fetch error gracefully for /deals endpoint', async () => {

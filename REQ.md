@@ -225,6 +225,13 @@ This section details requirements for the client-side user interface. This inclu
 
 ### HLR-028
 
-> The system shall use Tailwind CSS for styling the user interface elements.  
+> The system shall use Tailwind CSS for styling the user interface elements.
 >
 > - **ImplementedBy:** [public/index.html](public/index.html)
+
+### HLR-029
+
+> The system shall allow users to filter visible deals by platform emoji, persisting the selected platforms in a browser cookie.
+>
+> - **ImplementedBy:** [public/index.html](public/index.html), [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
