@@ -12,6 +12,23 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
   let allDeals = []; // Store all fetched deals
   let activeFilters = new Set(); // Store active platform filters
 
+  // Complete list of all platforms - matches backend PLATFORM_MAP
+  const ALL_PLATFORMS = [
+    { emoji: '🔀', label: 'Nintendo' },
+    { emoji: '🟢', label: 'Xbox' },
+    { emoji: '♨', label: 'Steam' },
+    { emoji: '👴', label: 'GOG' },
+    { emoji: '🎮', label: 'PlayStation' },
+    { emoji: '📀', label: 'Movies' },
+    { emoji: '👕', label: 'Merchandise' },
+    { emoji: '💻', label: 'PC' },
+    { emoji: '📚', label: 'Books' },
+    { emoji: '📦', label: 'Bundles' },
+    { emoji: '🕴', label: 'Figures' },
+    { emoji: '🧱', label: 'LEGO' },
+    { emoji: '', label: 'Other' } // For items without a platform
+  ]
+
   // Cookie handling functions
   function setCookie(name, value, days) {
     let expires = "";
@@ -65,40 +82,39 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
   function populateFilterOptions(deals) {
     if (!filterOptionsContainer) return;
 
-    const platforms = new Set(deals.map(d => d.platform).filter(p => p && p.trim() !== ""));
-    // Sort platforms for consistent order, e.g., alphabetically or by frequency
-    const sortedPlatforms = Array.from(platforms).sort();
-
+    // Sort platforms by label ascending
+    const sortedPlatforms = [...ALL_PLATFORMS].sort((a, b) => a.label.localeCompare(b.label));
 
     filterOptionsContainer.innerHTML = ""; // Clear existing options
 
-    sortedPlatforms.forEach(platform => {
+    sortedPlatforms.forEach(platformInfo => {
       const label = document.createElement("label");
       label.className = "flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer";
 
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.value = platform;
+      checkbox.value = platformInfo.emoji;
       checkbox.className = "mr-2";
-      checkbox.checked = activeFilters.has(platform); // Set checked based on loaded/active filters
+      checkbox.checked = activeFilters.has(platformInfo.emoji); // Set checked based on loaded/active filters
 
       checkbox.addEventListener("change", () => {
         if (checkbox.checked) {
-          activeFilters.add(platform);
+          activeFilters.add(platformInfo.emoji);
         } else {
-          activeFilters.delete(platform);
+          activeFilters.delete(platformInfo.emoji);
         }
         saveFiltersToCookie();
         render(allDeals); // Re-render with new filters
       });
 
       label.appendChild(checkbox);
-      label.appendChild(document.createTextNode(platform));
+      // Display emoji and label (or just label for 'Other')
+      const displayText = platformInfo.emoji ? 
+        `${platformInfo.emoji} ${platformInfo.label}` : 
+        platformInfo.label;
+      label.appendChild(document.createTextNode(displayText));
       filterOptionsContainer.appendChild(label);
     });
-     if (sortedPlatforms.length === 0) {
-        filterOptionsContainer.innerHTML = '<p class="px-4 py-2 text-sm text-gray-500">No platforms to filter.</p>';
-    }
   }
 
   function render(deals) {
@@ -112,8 +128,9 @@ if (typeof window.dealsScriptInitialized === 'undefined') {
     const filteredDeals = deals.filter(deal => {
       // If no filters are active, show all deals
       if (activeFilters.size === 0) return true;
-      // Otherwise, only show deals whose platform is in the activeFilters set
-      return activeFilters.has(deal.platform);
+      // Handle empty platform (show if 'Other' filter is active)
+      const dealPlatform = deal.platform || '';
+      return activeFilters.has(dealPlatform);
     });
 
     filteredDeals.forEach((d) => {

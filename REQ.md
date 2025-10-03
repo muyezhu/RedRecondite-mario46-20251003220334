@@ -75,22 +75,23 @@ This section outlines requirements for the server-side logic, including data fet
 
 ### HLR-009
 
-> The system shall map keywords found in the deal name to corresponding platform emojis based on a predefined list.  
+> The system shall map keywords found in the deal name to corresponding platform emojis and labels based on a predefined list.  
 >
-> | Emoji | Keywords                                                     |
-> | :---- | :----------------------------------------------------------- |
-> | 🔀    | "nintendo", "switch", "eshop", "game-key"                    |
-> | 🟢    | "xbox"                     |
-> | ♨    | "steam"                                                      |
-> | 👴    | "gog", "good old games"                                      |
-> | 🎮    | "ps4", "ps5", "playstation", "psn", "ps+"            |
-> | 📀    | "dvd", "blu-ray", "bluray", "4k", "uhd", "film"          |
-> | 👕    | "shirt", "merch"                                  |
-> | 💻    | "pc", "computer", "controller", "windows", "cable", "laptop" |
-> | 📚    | "book"                                                       |
-> | 📦    | "humble", "bundle"                                    |
-> | 🕴    | "figure"                                                     |
-> | 🧱    | "LEGO"                                     |
+> | Emoji | Label | Keywords                                                     |
+> | :---- | :---- | :----------------------------------------------------------- |
+> | 🔀    | Nintendo | "nintendo", "switch", "eshop", "game-key"                    |
+> | 🟢    | Xbox | "xbox"                     |
+> | ♨    | Steam | "steam"                                                      |
+> | 👴    | GOG | "gog", "good old games"                                      |
+> | 🎮    | PlayStation | "ps4", "ps5", "playstation", "psn", "ps+"            |
+> | 📀    | Movies | "dvd", "blu-ray", "bluray", "4k", "uhd", "film"          |
+> | 👕    | Merchandise | "shirt", "merch"                                  |
+> | 💻    | PC | "pc", "computer", "controller", "windows", "cable", "laptop" |
+> | 📚    | Books | "book"                                                       |
+> | 📦    | Bundles | "humble", "bundle"                                    |
+> | 🕴    | Figures | "figure"                                                     |
+> | 🧱    | LEGO | "LEGO"                                     |
+> | (empty) | Other | (no matching keywords)                                    |
 >
 > - **ImplementedBy:** [functions/deals.js](functions/deals.js)
 > - **TestedBy:** [tests/deals.test.js](tests/deals.test.js)
@@ -112,6 +113,13 @@ This section outlines requirements for the server-side logic, including data fet
 ### HLR-012
 
 > The system shall return the processed deals as a JSON array with a `Content-Type` header of `application/json`.  
+>
+> - **ImplementedBy:** [functions/deals.js](functions/deals.js)
+> - **TestedBy:** [tests/deals.test.js](tests/deals.test.js)
+
+### HLR-038
+
+> The system shall include a platformLabel field in the API response for each deal containing the human-readable label for the platform.
 >
 > - **ImplementedBy:** [functions/deals.js](functions/deals.js)
 > - **TestedBy:** [tests/deals.test.js](tests/deals.test.js)
@@ -248,6 +256,34 @@ This section details requirements for the client-side user interface. This inclu
 ### HLR-033
 
 > The system shall load and apply any saved filter preferences from cookies when the page loads.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-034
+
+> The system shall display platform labels alongside emojis in the filter checkboxes.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-035
+
+> The system shall sort filter checkboxes alphabetically by platform label in ascending order.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-036
+
+> The system shall always display filter checkboxes for all configured platform emojis, regardless of whether they appear in the current deals data.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-037
+
+> The system shall provide a filter checkbox for items without a platform emoji, labeled as "Other".
 >
 > - **ImplementedBy:** [public/script.js](public/script.js)
 > - **TestedBy:** [tests/script.test.js](tests/script.test.js)

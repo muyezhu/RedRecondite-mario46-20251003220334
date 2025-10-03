@@ -311,21 +311,19 @@ describe('Frontend Script Logic - script.js', () => {
     await window.fetchAndRenderForTest(); // Initial render with all deals, populates filter options
 
     const filterOptionsContainer = document.getElementById('filter-options');
-    const switchCheckbox = filterOptionsContainer.querySelector('input[value="🔀"]');
+    const nintendoCheckbox = filterOptionsContainer.querySelector('input[value="🔀"]');
     const xboxCheckbox = filterOptionsContainer.querySelector('input[value="🟢"]');
 
-    expect(switchCheckbox).not.toBeNull();
+    expect(nintendoCheckbox).not.toBeNull();
     expect(xboxCheckbox).not.toBeNull();
 
     // Initially, no filters active, all deals shown
     let rows = document.querySelectorAll('#deals-table tr');
     expect(rows.length).toBe(4);
 
-    // Select "Switch" filter
-    switchCheckbox.checked = true;
-    switchCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
-    // Need to wait for re-render if it's async. Assuming render is synchronous after event for now.
-    // If render is async, might need await here or check after a promise resolves.
+    // Select "Nintendo" filter
+    nintendoCheckbox.checked = true;
+    nintendoCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
     rows = document.querySelectorAll('#deals-table tr');
     expect(rows.length).toBe(2); // d1 and d4
     expect(Array.from(rows).every(row => row.querySelector('td').textContent === '🔀')).toBe(true);
@@ -336,9 +334,9 @@ describe('Frontend Script Logic - script.js', () => {
     rows = document.querySelectorAll('#deals-table tr');
     expect(rows.length).toBe(3); // d1, d2, d4
 
-    // Deselect "Switch" filter
-    switchCheckbox.checked = false;
-    switchCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+    // Deselect "Nintendo" filter
+    nintendoCheckbox.checked = false;
+    nintendoCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
     rows = document.querySelectorAll('#deals-table tr');
     expect(rows.length).toBe(1); // Only d2 (Xbox)
     expect(rows[0].querySelector('td').textContent).toBe('🟢');
@@ -443,5 +441,126 @@ describe('Frontend Script Logic - script.js', () => {
 
         consoleErrorSpy.mockRestore();
     });
+  });
+
+  // HLR-034: Display platform labels alongside emojis
+  test('HLR-034: should display platform labels alongside emojis in filter checkboxes', async () => {
+    const mockDeals = [];
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => mockDeals });
+
+    await window.fetchAndRenderForTest();
+
+    const filterOptionsContainer = document.getElementById('filter-options');
+    const labels = filterOptionsContainer.querySelectorAll('label');
+
+    // Find Nintendo filter
+    const nintendoLabel = Array.from(labels).find(label => label.textContent.includes('Nintendo'));
+    expect(nintendoLabel).not.toBeNull();
+    expect(nintendoLabel.textContent).toContain('🔀'); // Should have emoji
+    expect(nintendoLabel.textContent).toContain('Nintendo'); // Should have label
+
+    // Find Other filter (for empty platform)
+    const otherLabel = Array.from(labels).find(label => label.textContent.includes('Other'));
+    expect(otherLabel).not.toBeNull();
+    expect(otherLabel.textContent).toBe('Other'); // No emoji for Other
+  });
+
+  // HLR-035: Sort filter checkboxes by label
+  test('HLR-035: should sort filter checkboxes alphabetically by platform label', async () => {
+    const mockDeals = [];
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => mockDeals });
+
+    await window.fetchAndRenderForTest();
+
+    const filterOptionsContainer = document.getElementById('filter-options');
+    const labels = Array.from(filterOptionsContainer.querySelectorAll('label'));
+    
+    // Extract just the label part (after emoji, or the whole text for 'Other')
+    const extractLabel = (text) => {
+      // If it starts with an emoji character (non-ASCII), extract text after space
+      // Otherwise return the whole text (for 'Other' or if emoji doesn't render)
+      if (text.match(/^[^\x00-\x7F]/)) {
+        const parts = text.split(' ');
+        return parts.slice(1).join(' ');
+      }
+      return text;
+    };
+    
+    const labelNames = labels.map(label => extractLabel(label.textContent.trim()));
+
+    // Expected order based on alphabetical sorting
+    const expectedOrder = [
+      'Books',
+      'Bundles', 
+      'Figures',
+      'GOG',
+      'LEGO',
+      'Merchandise',
+      'Movies',
+      'Nintendo',
+      'Other',
+      'PC',
+      'PlayStation',
+      'Steam',
+      'Xbox'
+    ];
+
+    expect(labelNames).toEqual(expectedOrder);
+  });
+
+  // HLR-036: Show all configured platform emojis
+  test('HLR-036: should display all configured platform emojis regardless of current deals', async () => {
+    // Mock deals with only one platform
+    const mockDeals = [
+      { id: 'd1', name: 'Xbox Only', platform: '🟢', price: '$49.99', url: '', timestamp: '2023-01-01T00:00:00Z' },
+    ];
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => mockDeals });
+
+    await window.fetchAndRenderForTest();
+
+    const filterOptionsContainer = document.getElementById('filter-options');
+    const checkboxes = filterOptionsContainer.querySelectorAll('input[type="checkbox"]');
+
+    // Should have all platform checkboxes, not just Xbox
+    expect(checkboxes.length).toBeGreaterThan(1);
+
+    // Verify specific platforms exist
+    const nintendoCheckbox = filterOptionsContainer.querySelector('input[value="🔀"]');
+    const xboxCheckbox = filterOptionsContainer.querySelector('input[value="🟢"]');
+    const steamCheckbox = filterOptionsContainer.querySelector('input[value="♨"]');
+    const otherCheckbox = filterOptionsContainer.querySelector('input[value=""]'); // Empty for Other
+
+    expect(nintendoCheckbox).not.toBeNull();
+    expect(xboxCheckbox).not.toBeNull();
+    expect(steamCheckbox).not.toBeNull();
+    expect(otherCheckbox).not.toBeNull();
+  });
+
+  // HLR-037: Provide filter for items without platform
+  test('HLR-037: should filter deals without platform emoji when Other is selected', async () => {
+    const mockDeals = [
+      { id: 'd1', name: 'Switch Game', platform: '🔀', price: '$59.99', url: '', timestamp: '2023-01-01T00:00:00Z' },
+      { id: 'd2', name: 'Unknown Deal', platform: '', price: '$9.99', url: '', timestamp: '2023-01-02T00:00:00Z' },
+      { id: 'd3', name: 'Another Unknown', platform: '', price: '$19.99', url: '', timestamp: '2023-01-03T00:00:00Z' },
+    ];
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => mockDeals });
+
+    await window.fetchAndRenderForTest();
+
+    const filterOptionsContainer = document.getElementById('filter-options');
+    const otherCheckbox = filterOptionsContainer.querySelector('input[value=""]');
+    expect(otherCheckbox).not.toBeNull();
+
+    // Select "Other" filter
+    otherCheckbox.checked = true;
+    otherCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+    
+    const rows = document.querySelectorAll('#deals-table tr');
+    expect(rows.length).toBe(2); // d2 and d3
+    
+    // Verify these are the deals without platform
+    const dealIds = Array.from(rows).map(row => row.dataset.dealId);
+    expect(dealIds).toContain('d2');
+    expect(dealIds).toContain('d3');
   });
 });
