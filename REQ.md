@@ -228,3 +228,10 @@ This section details requirements for the client-side user interface. This inclu
 > The system shall use Tailwind CSS for styling the user interface elements.  
 >
 > - **ImplementedBy:** [public/index.html](public/index.html)
+
+### HLR-029
+
+> The system shall provide a hamburger menu with checkboxes to filter deals by platform/emoji, storing preferences in cookies for persistence across sessions.  
+>
+> - **ImplementedBy:** [public/script.js](public/script.js), [public/index.html](public/index.html)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
