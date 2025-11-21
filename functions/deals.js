@@ -1,33 +1,33 @@
 // Fetch latest posts from Wario64 on Bluesky and expose as JSON
 
 const PLATFORM_MAP = [
-  { keywords: ['nintendo', 'switch', 'eshop', 'game-key'], emoji: '🔀' }, 
-  { keywords: ['xbox'], emoji: '🟢' },
-  { keywords: ['steam'], emoji: '♨' },
-  { keywords: ['gog', 'good old games'], emoji: '👴' },
-  { keywords: ['ps4', 'ps5', 'playstation', 'psn', 'ps+'], emoji: '🎮' }, 
-  { keywords: ['dvd', 'blu-ray', 'bluray', '4k', 'uhd', 'film'], emoji: '📀' }, 
-  { keywords: ['shirt', 'merch'], emoji: '👕' }, 
-  { keywords: ['pc', 'computer', 'controller', 'windows', 'cable', 'laptop'], emoji: '💻' },
-  { keywords: ['book'], emoji: '📚' },
-  { keywords: ['humble', 'bundle'], emoji: '📦' },
-  { keywords: ['figure'], emoji: '🕴' },
-  { keywords: ['lego'], emoji: '🧱' }, 
+  { keywords: ['nintendo', 'switch', 'eshop', 'game-key'], emoji: '🔀', label: 'Nintendo' }, 
+  { keywords: ['xbox'], emoji: '🟢', label: 'Xbox' },
+  { keywords: ['steam'], emoji: '♨', label: 'Steam' },
+  { keywords: ['gog', 'good old games'], emoji: '👴', label: 'GOG' },
+  { keywords: ['ps4', 'ps5', 'playstation', 'psn', 'ps+'], emoji: '🎮', label: 'PlayStation' }, 
+  { keywords: ['dvd', 'blu-ray', 'bluray', '4k', 'uhd', 'film'], emoji: '📀', label: 'Movies' }, 
+  { keywords: ['shirt', 'merch'], emoji: '👕', label: 'Merchandise' }, 
+  { keywords: ['pc', 'computer', 'controller', 'windows', 'cable', 'laptop'], emoji: '💻', label: 'PC' },
+  { keywords: ['book'], emoji: '📚', label: 'Books' },
+  { keywords: ['humble', 'bundle'], emoji: '📦', label: 'Bundles' },
+  { keywords: ['figure'], emoji: '🕴', label: 'Figures' },
+  { keywords: ['lego'], emoji: '🧱', label: 'LEGO' }, 
 ];
 
-function getPlatformEmoji(description) {
+function getPlatformInfo(description) {
   if (!description) {
-    return "";
+    return { emoji: "", label: "" };
   }
   const lowerDescription = description.toLowerCase();
   for (const platform of PLATFORM_MAP) {
     for (const keyword of platform.keywords) {
       if (lowerDescription.includes(keyword.toLowerCase())) {
-        return platform.emoji;
+        return { emoji: platform.emoji, label: platform.label };
       }
     }
   }
-  return "";
+  return { emoji: "", label: "" };
 }
 
 export async function onRequest(context) {
@@ -83,14 +83,15 @@ export async function onRequest(context) {
         dealName = dealName.replace(extractedLink, " "); // Replace with a space to avoid merging words
       }
       dealName = dealName.replace(/\s+/g, ' ').trim(); // Collapse multiple spaces and trim
-      const platformEmoji = getPlatformEmoji(dealName);
+      const platformInfo = getPlatformInfo(dealName);
       
       return {
         id: post.post.cid,
         name: dealName,
         price: priceMatch ? priceMatch[0] : "",
         url: extractedLink,
-        platform: platformEmoji,
+        platform: platformInfo.emoji,
+        platformLabel: platformInfo.label,
         timestamp: post.post.record.createdAt,
       };
     })

@@ -282,32 +282,32 @@ describe('onRequest handler for /deals', () => {
   });
 
   // HLR-009
-  test('HLR-009: should map keywords in deal name to platform emojis', async () => {
+  test('HLR-009: should map keywords in deal name to platform emojis and labels', async () => {
     const testCases = [
       // Existing
-      { name: 'Nintendo Switch Game', expectedEmoji: '🔀' },
-      { name: 'Xbox Series X bundle', expectedEmoji: '🟢' },
-      { name: 'Steam key for PC game', expectedEmoji: '♨' },
-      { name: 'GOG classic title', expectedEmoji: '👴' },
-      { name: 'PS5 new release', expectedEmoji: '🎮' },
-      { name: 'Blu-ray movie collection', expectedEmoji: '📀' },
-      { name: 'Awesome gaming T-Shirt', expectedEmoji: '👕' },
-      { name: 'PC Controller Offer', expectedEmoji: '💻' },
-      { name: 'Art Book limited edition', expectedEmoji: '📚' },
-      { name: 'Humble Bundle for charity', expectedEmoji: '📦' },
-      { name: 'Collectible Figure', expectedEmoji: '🕴' },
+      { name: 'Nintendo Switch Game', expectedEmoji: '🔀', expectedLabel: 'Nintendo' },
+      { name: 'Xbox Series X bundle', expectedEmoji: '🟢', expectedLabel: 'Xbox' },
+      { name: 'Steam key for PC game', expectedEmoji: '♨', expectedLabel: 'Steam' },
+      { name: 'GOG classic title', expectedEmoji: '👴', expectedLabel: 'GOG' },
+      { name: 'PS5 new release', expectedEmoji: '🎮', expectedLabel: 'PlayStation' },
+      { name: 'Blu-ray movie collection', expectedEmoji: '📀', expectedLabel: 'Movies' },
+      { name: 'Awesome gaming T-Shirt', expectedEmoji: '👕', expectedLabel: 'Merchandise' },
+      { name: 'PC Controller Offer', expectedEmoji: '💻', expectedLabel: 'PC' },
+      { name: 'Art Book limited edition', expectedEmoji: '📚', expectedLabel: 'Books' },
+      { name: 'Humble Bundle for charity', expectedEmoji: '📦', expectedLabel: 'Bundles' },
+      { name: 'Collectible Figure', expectedEmoji: '🕴', expectedLabel: 'Figures' },
       // New Keywords
-      { name: 'PS+ discount', expectedEmoji: '🎮' },
-      { name: 'eShop card for Nintendo', expectedEmoji: '🔀' },
-      { name: 'Game-key for Switch', expectedEmoji: '🔀' },
-      { name: 'Official Merch store', expectedEmoji: '👕' },
-      { name: 'Film on Blu-ray', expectedEmoji: '📀' },
-      { name: 'LEGO Star Wars set', expectedEmoji: '🧱' },
+      { name: 'PS+ discount', expectedEmoji: '🎮', expectedLabel: 'PlayStation' },
+      { name: 'eShop card for Nintendo', expectedEmoji: '🔀', expectedLabel: 'Nintendo' },
+      { name: 'Game-key for Switch', expectedEmoji: '🔀', expectedLabel: 'Nintendo' },
+      { name: 'Official Merch store', expectedEmoji: '👕', expectedLabel: 'Merchandise' },
+      { name: 'Film on Blu-ray', expectedEmoji: '📀', expectedLabel: 'Movies' },
+      { name: 'LEGO Star Wars set', expectedEmoji: '🧱', expectedLabel: 'LEGO' },
       // LEGO Priority Test
-      { name: 'Nintendo Switch LEGO Game', expectedEmoji: '🔀' }, // Switch has higher priority than LEGO
-      { name: 'LEGO PS5 Controller', expectedEmoji: '🎮' }, // PS5 has higher priority than LEGO
-      { name: 'Just a LEGO brick', expectedEmoji: '🧱' }, // LEGO only
-      { name: 'No relevant keywords here', expectedEmoji: '' },
+      { name: 'Nintendo Switch LEGO Game', expectedEmoji: '🔀', expectedLabel: 'Nintendo' }, // Switch has higher priority than LEGO
+      { name: 'LEGO PS5 Controller', expectedEmoji: '🎮', expectedLabel: 'PlayStation' }, // PS5 has higher priority than LEGO
+      { name: 'Just a LEGO brick', expectedEmoji: '🧱', expectedLabel: 'LEGO' }, // LEGO only
+      { name: 'No relevant keywords here', expectedEmoji: '', expectedLabel: '' },
     ];
 
     for (const tc of testCases) {
@@ -321,6 +321,7 @@ describe('onRequest handler for /deals', () => {
       const response = await onRequest({});
       const deals = await response.json();
       expect(deals[0].platform).toBe(tc.expectedEmoji);
+      expect(deals[0].platformLabel).toBe(tc.expectedLabel);
     }
   });
 
@@ -386,6 +387,28 @@ describe('onRequest handler for /deals', () => {
     expect(deals[0]).toHaveProperty('timestamp');
   });
 
+  // HLR-038
+  test('HLR-038: should include platformLabel field in API response', async () => {
+    const mockData = {
+      feed: [
+        mockPostBuilder({ record: { text: 'Nintendo Switch exclusive game!' } }),
+        mockPostBuilder({ record: { text: 'Xbox controller on sale' } }),
+        mockPostBuilder({ record: { text: 'Random deal with no platform' } }),
+      ],
+    };
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => mockData,
+    });
+
+    const response = await onRequest({});
+    const deals = await response.json();
+    
+    expect(deals[0].platformLabel).toBe('Nintendo');
+    expect(deals[1].platformLabel).toBe('Xbox');
+    expect(deals[2].platformLabel).toBe(''); // No matching platform
+  });
+
   test('should handle empty feed gracefully', async () => {
     const mockData = { feed: [] };
     fetch.mockResolvedValueOnce({
@@ -429,11 +452,13 @@ describe('onRequest handler for /deals', () => {
     expect(deals[0].name).toBe('');
     expect(deals[0].url).toBe('');
     expect(deals[0].price).toBe('');
+    expect(deals[0].platformLabel).toBe('');
     // deals[0].timestamp will be undefined as createdAt is missing
 
     expect(deals[1].id).toBe('cid2');
     expect(deals[1].name).toBe('');
     expect(deals[1].url).toBe('');
     expect(deals[1].price).toBe('');
+    expect(deals[1].platformLabel).toBe('');
   });
 });
