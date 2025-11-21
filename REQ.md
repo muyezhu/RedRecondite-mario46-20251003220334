@@ -228,3 +228,27 @@ This section details requirements for the client-side user interface. This inclu
 > The system shall use Tailwind CSS for styling the user interface elements.  
 >
 > - **ImplementedBy:** [public/index.html](public/index.html)
+
+### HLR-029
+> The system shall provide a user interface element, such as a hamburger menu, to toggle the visibility of a platform filter selection menu.
+>
+> - **ImplementedBy:** [public/index.html](public/index.html), [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-030
+> The system shall populate the filter menu with a list of available platform emojis, each with a checkbox, allowing users to select which platforms to display.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-031
+> The system shall persist the user's platform filter preferences in a browser cookie.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)
+
+### HLR-032
+> The system shall filter the displayed deals to show only those matching the selected platforms. If no platforms are selected, all deals shall be shown.
+>
+> - **ImplementedBy:** [public/script.js](public/script.js)
+> - **TestedBy:** [tests/script.test.js](tests/script.test.js)

@@ -7,8 +7,23 @@
   <title>Wario64 Deals</title>
 </head>
 <body class="bg-gray-50">
-  <div class="max-w-4xl mx-auto p-6">
-    <h1 class="text-3xl font-bold mb-4 text-center">Wario64 Deals</h1>
+  <div id="filter-sidebar" class="fixed top-0 left-0 w-64 h-full bg-white shadow-lg z-20 transform -translate-x-full transition-transform duration-300 ease-in-out">
+    <h2 class="text-xl font-bold p-4 border-b">Filter Platforms</h2>
+    <div id="platform-filter-options" class="p-4">
+      <!-- Checkboxes will be inserted here by script.js -->
+    </div>
+  </div>
+
+  <div id="main-content" class="max-w-4xl mx-auto p-6 transition-transform duration-300 ease-in-out">
+    <div class="flex justify-between items-center mb-4">
+      <button id="hamburger-menu" class="p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 z-30">
+        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+        </svg>
+      </button>
+      <h1 class="text-3xl font-bold text-center">Wario64 Deals</h1>
+      <div class="w-6"></div> <!-- Spacer -->
+    </div>
     <div class="overflow-x-auto">
       <table class="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
         <thead class="bg-gray-100">
@@ -22,6 +37,9 @@
       </table>
     </div>
   </div>
+
+  <div id="overlay" class="fixed inset-0 bg-black opacity-50 z-10 hidden"></div>
+
   <script src="/script.js"></script>
 </body>
 </html>
